@@ -198,10 +198,16 @@ class GameEngine:
             140, 40,
             "Resume", "black", "red", "white"
         )
+        self.return_menu = Button(
+            self.config.WIDTH // 2 - 140 // 2,
+            self.config.HEIGHT // 2 - 40 // 2 + 75,
+            140, 40,
+            "Back to Menu", "black", "red", "white"
+        )
 
         self.quit_button = Button(
             self.config.WIDTH // 2 - 140 // 2,
-            self.config.HEIGHT // 2 - 40 // 2 + 75,
+            self.config.HEIGHT // 2 - 40 // 2 + 125,
             140, 40,
             "Quit", "black", "red", "white"
         )
@@ -311,6 +317,7 @@ class GameEngine:
                 )
                 pause_text.draw(self.screen)
                 self.resume_button.draw(self.screen)
+                self.return_menu.draw(self.screen)
                 self.quit_button.draw(self.screen)
 
             pygame.display.flip()
@@ -340,6 +347,9 @@ class GameEngine:
                     self.pause = False
                 if self.quit_button.handle_button_events(event):
                     self.running = False
+                if self.return_menu.handle_button_events(event):
+                    self.state = "menu"
+                    self.pause = False
             if event.type == pygame.QUIT:
                 self.exit()
             if self.state == "game":

@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from .config import Config
 
 import pygame
@@ -93,37 +92,57 @@ class ScoreRecorder:
             str | None: "menu" if the score was successfully recorded,
             or None if no action was taken.
         """
+
         if self.submit_button.handle_button_events(event):
             player_name = self.input.text
             if player_name:
                 score_file = Path(self.config.HIGH_SCORE_FILENAME)
+
                 try:
                     with score_file.open("r", encoding="utf-8") as f:
                         high_scores = json.load(f)
-                except (FileNotFoundError, json.JSONDecodeError):
+                except FileNotFoundError:
+                    print("High score file not found. Creating a new one.")
                     high_scores = {"scores": []}
+                except json.JSONDecodeError:
+                    print("High score file is corrupted.")
+                    exit(1)
+                except PermissionError:
+                    print("Permission denied to read high score file.")
+                    exit(1)
+                except IsADirectoryError:
+                    print("Expected a file but found a directory.")
+                    exit(1)
                 except Exception as e:
                     print(f"Error reading high score file: {e}")
                     high_scores = {"scores": []}
+
                 if (not isinstance(high_scores, dict) or
                         not isinstance(high_scores.get("scores"), list)):
                     high_scores = {"scores": []}
-                if player_name in [score["player_name"] for score in high_scores["scores"]]:
-                    self.error_message = "Name already exists. Please choose another."
-                    return None
+
                 if not isinstance(score, int):
                     try:
                         score = int(score)
                     except ValueError:
                         score = 0
-                if score < 0:
-                    score = 0
-                high_scores["scores"].append(
-                    {
-                        "player_name": player_name,
-                        "score": score
-                    }
-                )
+
+                if player_name in [
+                    player["player_name"] for player in high_scores["scores"]
+                ]:
+                    for player in high_scores["scores"]:
+                        if player["player_name"] == player_name:
+                            if player["score"] < score:
+                                player["score"] = score
+                            break
+                else:
+                    high_scores["scores"].append(
+                        {
+                            "player_name": player_name,
+                            "score": score
+                        }
+                    )
+
                 with score_file.open("w", encoding="utf-8") as f:
                     json.dump(high_scores, f, indent=2)
                 self.input.text = ""
@@ -131,5 +150,7 @@ class ScoreRecorder:
             else:
                 self.error_message = "Please enter a name before submitting."
                 print("Please enter a name before submitting.")
+
         self.input.handle_event(event)
+
         return None

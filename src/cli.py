@@ -33,14 +33,35 @@ class CLI():
         except PermissionError:
             print("Error: Permission denied to read config file.")
             exit(1)
+        except IsADirectoryError:
+            print("Error: Expected a file but found a directory.")
+            exit(1)
+        except json.decoder.JSONDecodeError:
+            print("Error: Invalid JSON format in config file.")
+            exit(1)
         except Exception as e:
             print(f"Error: An unexpected error occurred - {e}")
             exit(1)
 
         self.config_content = config_content
         self.remove_comment()
-
-        config_dict = json.loads(self.config_content)
+        try:
+            config_dict = json.loads(self.config_content)
+        except FileNotFoundError:
+            print("Error: Config file not found.")
+            exit(1)
+        except PermissionError:
+            print("Error: Permission denied to read config file.")
+            exit(1)
+        except IsADirectoryError:
+            print("Error: Expected a file but found a directory.")
+            exit(1)
+        except json.decoder.JSONDecodeError:
+            print("Error: we got a problem in loading json file.")
+            exit(1)
+        except Exception as e:
+            print(f"Error: An unexpected error while parsing JSON - {e}")
+            exit(1)
         self.config_dict = config_dict
 
     def remove_comment(self) -> None:
