@@ -49,10 +49,5 @@ path: {path}")
             if key not in config:
                 print(f"Error: missing required key in config: {key}")
                 return False
-            if key == "level":
-                for each in ["level_number", "size", "level_name"]:
-                    if each not in config[key]:
-                        print(f"Error: missing required key in\
-config['level']: {each}")
-                        return False
+
         return True
