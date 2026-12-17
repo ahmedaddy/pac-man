@@ -95,10 +95,10 @@ class ScoreRecorder:
 
         if self.submit_button.handle_button_events(event):
             player_name = self.input.text
-            if player_name:
-                score_file = Path(self.config.HIGH_SCORE_FILENAME)
 
+            if player_name:
                 try:
+                    score_file = Path(self.config.HIGH_SCORE_FILENAME)
                     with score_file.open("r", encoding="utf-8") as f:
                         high_scores = json.load(f)
                 except FileNotFoundError:
@@ -115,7 +115,7 @@ class ScoreRecorder:
                     exit(1)
                 except Exception as e:
                     print(f"Error reading high score file: {e}")
-                    high_scores = {"scores": []}
+                    exit(1)
 
                 if (not isinstance(high_scores, dict) or
                         not isinstance(high_scores.get("scores"), list)):

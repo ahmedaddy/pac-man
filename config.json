@@ -5,7 +5,8 @@
     "pacgum": 42,
     "points_per_gum": 10,
     "points_per_super_gum": 50,
-    "points_per_ghost": 200,
-    "level_timer": 40,
-    "numbers_of_gums": 20
+    "points_per_ghost": 100,
+    "level_timer": 33,
+    "numbers_of_gums": 20,
+    "GUM_SIZE": 3
 }

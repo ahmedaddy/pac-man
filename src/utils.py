@@ -30,11 +30,12 @@ class Utils:
         except Exception:
             print(f"Error: an error occurred while reading the file, \
 path: {path}")
-        return None
+        exit(1)
 
     @staticmethod
     def check_config(config: dict) -> bool:
         required_keys = [
+            "high_score_filename",
             "player_speed",
             "player_lives",
             "level_timer",

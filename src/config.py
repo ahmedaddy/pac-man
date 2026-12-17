@@ -59,4 +59,17 @@ class Config:
     def load_config(self, config_dict: dict[str, Any]) -> None:
         for key, value in config_dict.items():
             if hasattr(self, key):
+                if isinstance(getattr(self, key), int):
+                    try:
+                        value = int(value)
+                    except ValueError:
+                        print(
+                            f"Invalid value for {key}: {value}. \
+Expected an integer.")
+                        exit(1)
+                    if value < 0:
+                        print(
+                            f"Invalid value for {key}: {value}. \
+Expected a non-negative integer.")
+                        exit(1)
                 setattr(self, key, value)
