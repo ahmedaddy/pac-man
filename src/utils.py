@@ -42,7 +42,8 @@ path: {path}")
             "points_per_ghost",
             "points_per_super_gum",
             "points_per_gum",
-            "numbers_of_gums"
+            "numbers_of_gums",
+            "level_timer"
         ]
         print("Checking configuration...")
         for key in required_keys:
