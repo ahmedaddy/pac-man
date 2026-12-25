@@ -3,7 +3,7 @@ MAIN = pac-man
 CONFIG_FILE = config.json
 
 install:
-		uv sync --locked
+		uv sync
 
 run:
 		$(PYTHON) -m src.$(MAIN) $(CONFIG_FILE)

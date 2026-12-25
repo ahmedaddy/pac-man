@@ -46,12 +46,12 @@ if __name__ == "__main__":
     except ImportError as e:
         print(f"Error importing modules: {e}")
         exit(1)
-    except Exception as e:
+    except BaseException as e:
         print(f"An unexpected error occurred during imports: {e}")
         exit(1)
     try:
         main = Main()
         main.run()
-    except Exception as e:
+    except BaseException as e:
         print(f"An unexpected error occurred during execution: {e}")
         exit(1)
