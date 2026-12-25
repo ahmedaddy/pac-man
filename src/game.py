@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from .config import Config
+from .utils import Utils
 
 import pygame
 
@@ -544,19 +545,19 @@ in all valid positions.")
         for gum in self.gums:
             if not gum.is_eaten:
                 all_done += 1
-                pac_man_rect = pygame.Rect(
+                pac_man_pos = (
                     self.pacman.x,
                     self.pacman.y,
                     self.config.CELL_SIZE,
                     self.config.CELL_SIZE
                 )
-                gum_rect = pygame.Rect(
+                gum_pos = (
                     gum.x - self.config.GUM_SIZE // 2,
                     gum.y - self.config.GUM_SIZE // 2,
                     self.config.GUM_SIZE,
                     self.config.GUM_SIZE
                 )
-                if gum_rect.colliderect(pac_man_rect):
+                if Utils.collidepos(gum_pos, pac_man_pos):
                     gum.is_eaten = True
                     self.pacman.score += gum.score
         if all_done == 0:
@@ -570,19 +571,19 @@ in all valid positions.")
         """
         for gum in self.super_gums:
             if not gum.is_eaten:
-                pac_man_rect = pygame.Rect(
+                pac_man_pos = (
                     self.pacman.x,
                     self.pacman.y,
                     self.config.CELL_SIZE,
                     self.config.CELL_SIZE
                 )
-                gum_rect = pygame.Rect(
+                gum_pos = (
                     gum.x - self.config.GUM_SIZE // 2,
                     gum.y - self.config.GUM_SIZE // 2,
                     self.config.GUM_SIZE,
                     self.config.GUM_SIZE
                 )
-                if gum_rect.colliderect(pac_man_rect):
+                if Utils.collidepos(gum_pos, pac_man_pos):
                     gum.is_eaten = True
                     self.pacman.score += gum.score
                     for ghost in self.ghosts:

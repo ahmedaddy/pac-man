@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .game import GameEngine
 from .config import Config
+from .utils import Utils
 
 import pygame
 from .pacman import Player, Pacman
@@ -301,21 +302,21 @@ class Ghosts(Player):
     def ghost_in_edible(self) -> None:
         """Resolve a ghost collision with Pac-Man according to edible
         and cheat state."""
-        pac_man_rect = pygame.Rect(
+        pac_man_pos = (
                     self.Pacman.x,
                     self.Pacman.y,
                     self.config.CELL_SIZE,
                     self.config.CELL_SIZE
                 )
 
-        ghost_rect = pygame.Rect(
+        ghost_pos = (
             self.x,
             self.y,
             self.config.CELL_SIZE,
             self.config.CELL_SIZE
         )
 
-        if ghost_rect.colliderect(pac_man_rect):
+        if Utils.collidepos(ghost_pos, pac_man_pos):
             if self.edible:
                 self.is_eaten = True
                 self.Pacman.score += self.config.POINTS_PER_GHOST
