@@ -3,7 +3,7 @@ MAIN = pac-man
 CONFIG_FILE = config.json
 
 install:
-		pip install -r requirements.txt
+		uv sync --locked
 
 run:
 		$(PYTHON) -m src.$(MAIN) $(CONFIG_FILE)
