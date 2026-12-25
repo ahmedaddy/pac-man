@@ -1,12 +1,3 @@
-from typing import Any
-
-from mazegenerator import MazeGenerator
-from .config import Config
-from .game import GameEngine
-from .cli import CLI
-from .utils import Utils
-
-
 def create_levels() -> list:
     """
     Create levels for the game based on the configuration settings.
@@ -45,5 +36,22 @@ class Main:
 
 
 if __name__ == "__main__":
-    main = Main()
-    main.run()
+    try:
+        from typing import Any
+        from mazegenerator import MazeGenerator
+        from .config import Config
+        from .game import GameEngine
+        from .cli import CLI
+        from .utils import Utils
+    except ImportError as e:
+        print(f"Error importing modules: {e}")
+        exit(1)
+    except Exception as e:
+        print(f"An unexpected error occurred during imports: {e}")
+        exit(1)
+    try:
+        main = Main()
+        main.run()
+    except Exception as e:
+        print(f"An unexpected error occurred during execution: {e}")
+        exit(1)
