@@ -23,7 +23,9 @@ class Main:
     def run(self) -> None:
         cli_command = CLI()
         cli_command.load_json_file()
-        config_dict: dict[str, Any] = cli_command.config_dict
+        config_dict = cli_command.config_dict
+        if not isinstance(config_dict, dict):
+            raise ValueError("Expected a JSON object in the config file.")
         if not Utils.check_config(config_dict):
             return
         config_dict = {
@@ -37,7 +39,6 @@ class Main:
 
 if __name__ == "__main__":
     try:
-        from typing import Any
         from mazegenerator import MazeGenerator
         from src.config import Config
         from src.game import GameEngine

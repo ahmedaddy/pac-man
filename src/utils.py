@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 try:
     import json
     from typing import Any
@@ -105,19 +107,16 @@ class Font:
         # convert_alpha() preserves the PNG transparency
         return pygame.image.load(path).convert_alpha()
 
+    @staticmethod
+    @lru_cache(maxsize=256)
+    def scaled_char(ch: str, base_dir: str, scale: int) -> pygame.Surface:
+        image = Font.load_char_image(ch, base_dir)
+        if image is None:
+            image = Font.load_char_image(" ", base_dir)
+        w, h = image.get_size()
+        return pygame.transform.scale(image, (w * scale, h * scale))
+
     def render_text(
-            self,
-            text: str,
-            base_dir: str,
-            scale: int = 4
-            ) -> list:
-        rendered_surfaces = []
-        for ch in text:
-            surf = self.load_char_image(ch, base_dir)
-            if surf is None:
-                rendered_surfaces.append(None)
-                continue
-            w, h = surf.get_size()
-            scaled = pygame.transform.scale(surf, (w * scale, h * scale))
-            rendered_surfaces.append(scaled)
-        return rendered_surfaces
+        self, text: str, base_dir: str, scale: int = 4
+    ) -> list[pygame.Surface]:
+        return [self.scaled_char(ch, base_dir, scale) for ch in text]
