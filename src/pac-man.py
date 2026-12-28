@@ -39,19 +39,19 @@ if __name__ == "__main__":
     try:
         from typing import Any
         from mazegenerator import MazeGenerator
-        from .config import Config
-        from .game import GameEngine
-        from .cli import CLI
-        from .utils import Utils
+        from src.config import Config
+        from src.game import GameEngine
+        from src.cli import CLI
+        from src.utils import Utils
     except ImportError as e:
         print(f"Error importing modules: {e}")
-        exit(1)
-    except BaseException as e:
+        raise SystemExit(1)
+    except Exception as e:
         print(f"An unexpected error occurred during imports: {e}")
-        exit(1)
+        raise SystemExit(1)
     try:
         main = Main()
         main.run()
-    except BaseException as e:
+    except Exception as e:
         print(f"An unexpected error occurred during execution: {e}")
-        exit(1)
+        raise SystemExit(1)

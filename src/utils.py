@@ -5,10 +5,10 @@ try:
     import pygame
 except ImportError as e:
     print(f"Error: {e}. Please ensure all required modules are installed.")
-    exit(1)
+    raise SystemExit(1)
 except Exception as e:
     print(f"An unexpected error occurred: {e}")
-    exit(1)
+    raise SystemExit(1)
 
 
 class Utils:
@@ -44,20 +44,20 @@ class Utils:
                 return json.load(handle)
         except FileNotFoundError:
             print(f"Error: file not found, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except PermissionError:
             print(f"Error: permission denied to read file, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except json.JSONDecodeError:
             print(f"Error: invalid JSON in file, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except IsADirectoryError:
             print(f"Error: expected a file , path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except Exception:
             print(f"Error: an error occurred while reading the file, \
 path: {path}")
-        exit(1)
+        raise SystemExit(1)
 
     @staticmethod
     def check_config(config: dict) -> bool:

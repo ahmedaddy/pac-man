@@ -4,10 +4,10 @@ try:
     from pathlib import Path
 except ImportError as e:
     print(f"Error: {e}. Please ensure all required modules are installed.")
-    exit(1)
+    raise SystemExit(1)
 except Exception as e:
     print(f"An unexpected error occurred: {e}")
-    exit(1)
+    raise SystemExit(1)
 
 
 class Button:

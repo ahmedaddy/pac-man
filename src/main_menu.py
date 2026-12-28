@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from .config import Config
 
 import pygame
@@ -19,8 +20,9 @@ class Mainmenu:
         pygame.display.set_caption("Pac-man menu")
         self.screen: pygame.Surface = screen
         self.config: Config = config
+        assets = Path(__file__).resolve().parent / "assets"
         self.background = pygame.image.load(
-            "src/assets/home_pacman.png"
+            assets / "home_pacman.png"
         ).convert()
         self.background = pygame.transform.smoothscale(
             self.background,
@@ -28,7 +30,7 @@ class Mainmenu:
         )
 
         self.instruction_img = pygame.image.load(
-            "src/assets/pac_strike_instructions.png"
+            assets / "pac_strike_instructions.png"
         ).convert()
         self.screen_size = self.screen.get_size()
         self.instruction_img = pygame.transform.smoothscale(
@@ -77,7 +79,7 @@ class Mainmenu:
             45
         )
 
-        self.scores = Utils.read_json_file(self.config.HIGH_SCORE_FILENAME)
+        self.scores: dict = {"scores": []}
         self.font: pygame.font.Font = pygame.font.SysFont(None, 36)
 
     def draw(self) -> None:
@@ -129,10 +131,10 @@ class Mainmenu:
                     return "game"
 
                 if self.highscores_rect.collidepoint(event.pos):
-                    self.scores = (
-                        Utils.read_json_file(self.config.HIGH_SCORE_FILENAME)
-                        or {"scores": []}
-                    )
+                    filename = self.config.HIGH_SCORE_FILENAME
+                    self.scores = {"scores": []}
+                    if Path(filename).exists():
+                        self.scores = Utils.read_json_file(filename) or self.scores
                     self.page = "highscores"
 
                     return None

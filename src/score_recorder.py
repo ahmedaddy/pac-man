@@ -106,16 +106,16 @@ class ScoreRecorder:
                     high_scores = {"scores": []}
                 except json.JSONDecodeError:
                     print("High score file is corrupted.")
-                    exit(1)
+                    raise SystemExit(1)
                 except PermissionError:
                     print("Permission denied to read high score file.")
-                    exit(1)
+                    raise SystemExit(1)
                 except IsADirectoryError:
                     print("Expected a file but found a directory.")
-                    exit(1)
+                    raise SystemExit(1)
                 except Exception as e:
                     print(f"Error reading high score file: {e}")
-                    exit(1)
+                    raise SystemExit(1)
 
                 if (not isinstance(high_scores, dict) or
                         not isinstance(high_scores.get("scores"), list)):
