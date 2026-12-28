@@ -13,6 +13,24 @@ except Exception as e:
 
 class Utils:
     @staticmethod
+    def collidepos(
+        first: tuple[int, int, int, int],
+        second: tuple[int, int, int, int]
+    ) -> bool:
+        """Check overlap between two (x, y, width, height) areas.
+
+        Positions are the top-left corners. Touching edges and areas
+        with nonpositive dimensions do not count as collisions.
+        """
+        x1, y1, width1, height1 = first
+        x2, y2, width2, height2 = second
+
+        return (
+            x1 < x2 + width2 and x1 + width1 > x2
+            and y1 < y2 + height2 and y1 + height1 > y2
+        )
+
+    @staticmethod
     def read_json_file(path: str) -> Any:
         """
         Read a JSON file and return its contents.
