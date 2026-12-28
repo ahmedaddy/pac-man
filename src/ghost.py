@@ -22,7 +22,7 @@ class Ghosts(Player):
 
     def __init__(
         self, row: int, col: int, map_data: list[list[Cell]], Pacman: Pacman,
-        speed: int, color: str, GameEngine: GameEngine,
+        speed: int, color: str, game_engine: GameEngine,
         config: Config
             ) -> None:
         """Initialize a ghost with its target player,
@@ -35,12 +35,12 @@ class Ghosts(Player):
             Pacman: Pac-Man instance tracked by this ghost.
             speed: Movement distance in pixels per update.
             color: Rendering color.
-            GameEngine: Engine providing shared game and cheat state.
+            game_engine: Engine providing shared game and cheat state.
             config: Game configuration settings.
         """
         super().__init__(row, col, map_data, color, config)
         self.Pacman = Pacman
-        self.GameEngine: GameEngine = GameEngine
+        self.GameEngine: GameEngine = game_engine
         self.start_position: list[int] = [row, col]
         self.speed: int = speed
         self.edible: bool = False

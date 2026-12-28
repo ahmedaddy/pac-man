@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 try:
     import json
     from typing import Any
@@ -5,10 +7,10 @@ try:
     import pygame
 except ImportError as e:
     print(f"Error: {e}. Please ensure all required modules are installed.")
-    exit(1)
+    raise SystemExit(1)
 except Exception as e:
     print(f"An unexpected error occurred: {e}")
-    exit(1)
+    raise SystemExit(1)
 
 
 class Utils:
@@ -44,20 +46,20 @@ class Utils:
                 return json.load(handle)
         except FileNotFoundError:
             print(f"Error: file not found, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except PermissionError:
             print(f"Error: permission denied to read file, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except json.JSONDecodeError:
             print(f"Error: invalid JSON in file, path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except IsADirectoryError:
             print(f"Error: expected a file , path: {path}")
-            exit(1)
+            raise SystemExit(1)
         except Exception:
             print(f"Error: an error occurred while reading the file, \
 path: {path}")
-        exit(1)
+        raise SystemExit(1)
 
     @staticmethod
     def check_config(config: dict) -> bool:
@@ -105,19 +107,16 @@ class Font:
         # convert_alpha() preserves the PNG transparency
         return pygame.image.load(path).convert_alpha()
 
+    @staticmethod
+    @lru_cache(maxsize=256)
+    def scaled_char(ch: str, base_dir: str, scale: int) -> pygame.Surface:
+        image = Font.load_char_image(ch, base_dir)
+        if image is None:
+            image = Font.load_char_image(" ", base_dir)
+        w, h = image.get_size()
+        return pygame.transform.scale(image, (w * scale, h * scale))
+
     def render_text(
-            self,
-            text: str,
-            base_dir: str,
-            scale: int = 4
-            ) -> list:
-        rendered_surfaces = []
-        for ch in text:
-            surf = self.load_char_image(ch, base_dir)
-            if surf is None:
-                rendered_surfaces.append(None)
-                continue
-            w, h = surf.get_size()
-            scaled = pygame.transform.scale(surf, (w * scale, h * scale))
-            rendered_surfaces.append(scaled)
-        return rendered_surfaces
+        self, text: str, base_dir: str, scale: int = 4
+    ) -> list[pygame.Surface]:
+        return [self.scaled_char(ch, base_dir, scale) for ch in text]

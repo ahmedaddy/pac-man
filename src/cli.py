@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import Any
 
+from pathlib import Path
+import sys
 import argparse
 import json
 
@@ -12,6 +14,8 @@ class CLI():
         self.config_dict: dict[str, Any] | None = None
 
     def load_cli(self) -> str:
+        if getattr(sys, "frozen", False) and len(sys.argv) == 1:
+            return str(Path(__file__).resolve().parent.parent / "config.json")
         self.parser.add_argument(
             "config_file",
             type=str,
@@ -29,19 +33,19 @@ class CLI():
                 config_content = file.read()
         except FileNotFoundError:
             print("Error: Config file not found.")
-            exit(1)
+            raise SystemExit(1)
         except PermissionError:
             print("Error: Permission denied to read config file.")
-            exit(1)
+            raise SystemExit(1)
         except IsADirectoryError:
             print("Error: Expected a file but found a directory.")
-            exit(1)
+            raise SystemExit(1)
         except json.decoder.JSONDecodeError:
             print("Error: Invalid JSON format in config file.")
-            exit(1)
+            raise SystemExit(1)
         except Exception as e:
             print(f"Error: An unexpected error occurred - {e}")
-            exit(1)
+            raise SystemExit(1)
 
         self.config_content = config_content
         self.remove_comment()
@@ -49,19 +53,19 @@ class CLI():
             config_dict = json.loads(self.config_content)
         except FileNotFoundError:
             print("Error: Config file not found.")
-            exit(1)
+            raise SystemExit(1)
         except PermissionError:
             print("Error: Permission denied to read config file.")
-            exit(1)
+            raise SystemExit(1)
         except IsADirectoryError:
             print("Error: Expected a file but found a directory.")
-            exit(1)
+            raise SystemExit(1)
         except json.decoder.JSONDecodeError:
             print("Error: we got a problem in loading json file.")
-            exit(1)
+            raise SystemExit(1)
         except Exception as e:
             print(f"Error: An unexpected error while parsing JSON - {e}")
-            exit(1)
+            raise SystemExit(1)
         self.config_dict = config_dict
 
     def remove_comment(self) -> None:

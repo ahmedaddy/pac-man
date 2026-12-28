@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+from .components import Button
 from .config import Config
 
 import pygame
@@ -19,8 +21,9 @@ class Mainmenu:
         pygame.display.set_caption("Pac-man menu")
         self.screen: pygame.Surface = screen
         self.config: Config = config
+        assets = Path(__file__).resolve().parent / "assets"
         self.background = pygame.image.load(
-            "src/assets/home_pacman.png"
+            assets / "home_pacman.png"
         ).convert()
         self.background = pygame.transform.smoothscale(
             self.background,
@@ -28,7 +31,7 @@ class Mainmenu:
         )
 
         self.instruction_img = pygame.image.load(
-            "src/assets/pac_strike_instructions.png"
+            assets / "pac_strike_instructions.png"
         ).convert()
         self.screen_size = self.screen.get_size()
         self.instruction_img = pygame.transform.smoothscale(
@@ -70,15 +73,11 @@ class Mainmenu:
 
         self.page: str = "menu"
 
-        self.back_rect = pygame.Rect(
-            30,
-            self.screen.get_height() - 70,
-            140,
-            45
+        self.back_button = Button(
+            30, screen_height - 70, 140, 45, "BACK",
+            "#123456", self.config.DARK_BLUE, "white", scale=3
         )
-
-        self.scores = Utils.read_json_file(self.config.HIGH_SCORE_FILENAME)
-        self.font: pygame.font.Font = pygame.font.SysFont(None, 36)
+        self.scores: dict = {"scores": []}
 
     def draw(self) -> None:
 
@@ -115,10 +114,8 @@ class Mainmenu:
                 if event.key == pygame.K_ESCAPE:
                     self.page = "menu"
 
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
-                    if self.back_rect.collidepoint(event.pos):
-                        self.page = "menu"
+            if self.back_button.handle_button_events(event):
+                self.page = "menu"
 
             return None
 
@@ -129,10 +126,11 @@ class Mainmenu:
                     return "game"
 
                 if self.highscores_rect.collidepoint(event.pos):
-                    self.scores = (
-                        Utils.read_json_file(self.config.HIGH_SCORE_FILENAME)
-                        or {"scores": []}
-                    )
+                    filename = self.config.HIGH_SCORE_FILENAME
+                    self.scores = {"scores": []}
+                    if Path(filename).exists():
+                        self.scores = (
+                            Utils.read_json_file(filename) or self.scores)
                     self.page = "highscores"
 
                     return None
@@ -164,47 +162,12 @@ class Mainmenu:
         overlay.fill((0, 0, 0, 230))
         self.screen.blit(overlay, (0, 0))
 
-        title_font = pygame.font.SysFont(None, 50)
-
-        title_surface = title_font.render(
-            title,
-            True,
-            self.config.YELLOW
+        heading = Button(
+            width // 2 - 230, 26, 460, 50, title,
+            "#123456", "#123456", "white", scale=4
         )
-
-        title_rect = title_surface.get_rect(
-            center=(width // 2, 60)
-        )
-
-        self.screen.blit(title_surface, title_rect)
-
-        pygame.draw.rect(
-            self.screen,
-            self.config.DARK_BLUE,
-            self.back_rect,
-            border_radius=8
-        )
-
-        pygame.draw.rect(
-            self.screen,
-            self.config.YELLOW,
-            self.back_rect,
-            width=2,
-            border_radius=8
-        )
-
-        back_text = self.font.render(
-            "BACK",
-            True,
-            self.config.YELLOW
-        )
-
-        self.screen.blit(
-            back_text,
-            back_text.get_rect(
-                center=self.back_rect.center
-            )
-        )
+        heading.draw(self.screen)
+        self.back_button.draw(self.screen)
 
         return overlay
 
@@ -221,38 +184,17 @@ class Mainmenu:
             reverse=True
         )[:10]
 
-        if not scores:
-            empty_text = self.font.render(
-                "No highscores yet!",
-                True,
-                self.config.CYAN
+        rows = [
+            f"{rank}  {score['player_name']} : {score['score']}"
+            for rank, score in enumerate(scores, start=1)
+        ]
+        for i, text in enumerate(rows or ["No highscores yet"]):
+            color = "#103047" if i % 2 == 0 else "#092236"
+            row = Button(
+                self.screen.get_width() // 2 - 230, 110 + i * 48,
+                460, 42, text, color, color, "white", scale=3
             )
-
-            self.screen.blit(
-                empty_text,
-                empty_text.get_rect(
-                    center=(self.config.WIDTH // 2, self.config.HEIGHT // 2)
-                )
-            )
-
-        for i, score in enumerate(scores):
-
-            name = score["player_name"]
-            points = score["score"]
-
-            text = f"{i + 1}. {name} - {points}"
-
-            text_surface = self.font.render(
-                text,
-                True,
-                self.config.CYAN
-            )
-
-            text_rect = text_surface.get_rect(
-                center=(self.config.WIDTH // 2, 140 + i * 35)
-            )
-
-            self.screen.blit(text_surface, text_rect)
+            row.draw(self.screen)
 
     def draw_hover(self, rect: pygame.Rect, is_quit: bool = False) -> None:
         """Draw a translucent highlight over a hovered menu rectangle.

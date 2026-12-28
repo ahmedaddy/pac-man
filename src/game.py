@@ -51,7 +51,7 @@ class Pacgum:
         self.score = score
         self.is_eaten = False
         self.size = size
-        self.config = config
+        self.config = config if config is not None else Config()
 
     def draw(
             self,
@@ -69,7 +69,7 @@ class Pacgum:
         if not self.is_eaten:
 
             pygame.draw.circle(
-                screen, Config(self.config).ORANGE,
+                screen, self.config.ORANGE,
                 (self.x + offset_x, self.y + offset_y),
                 self.size
                 )

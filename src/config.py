@@ -66,10 +66,10 @@ class Config:
                         print(
                             f"Invalid value for {key}: {value}. \
 Expected an integer.")
-                        exit(1)
+                        raise SystemExit(1)
                     if value < 0:
                         print(
                             f"Invalid value for {key}: {value}. \
 Expected a non-negative integer.")
-                        exit(1)
+                        raise SystemExit(1)
                 setattr(self, key, value)

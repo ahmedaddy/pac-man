@@ -4,10 +4,10 @@ try:
     from pathlib import Path
 except ImportError as e:
     print(f"Error: {e}. Please ensure all required modules are installed.")
-    exit(1)
+    raise SystemExit(1)
 except Exception as e:
     print(f"An unexpected error occurred: {e}")
-    exit(1)
+    raise SystemExit(1)
 
 
 class Button:
@@ -22,7 +22,8 @@ class Button:
             text: str,
             base_color: str,
             hover_color: str,
-            text_color: str
+            text_color: str,
+            scale: int = 2
             ):
         """
             Initialize the button with its position, size, text, and colors.
@@ -37,7 +38,7 @@ class Button:
             :param text_color: The color of the text on the button.
         """
         self.rect = pygame.Rect(x, y, width, height)
-        # self.font = pygame.font.SysFont(None, 36)
+        self.scale = scale
         self.font = Font()
         self.font_dir = Path(__file__).parent / "assets" / "ASCII"
 
@@ -57,7 +58,7 @@ class Button:
         pygame.draw.rect(
             screen, self.current_color, self.rect, border_radius=7)
         surfaces = self.font.render_text(
-            self.text, str(self.font_dir), scale=2)
+            self.text, str(self.font_dir), scale=self.scale)
         if not surfaces:
             return
         spacing = 4
@@ -87,7 +88,7 @@ class Button:
                 self.current_color = self.base_color
                 self.is_hovered = False
         if event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1 and self.is_hovered:
+            if event.button == 1 and self.rect.collidepoint(event.pos):
                 return True
         return False
 
