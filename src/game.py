@@ -303,7 +303,7 @@ class GameEngine:
                                 ghost.ghost_move(
                                     ghost.start_position[0],
                                     ghost.start_position[1])
-                    self.cheat.draw()
+                    # self.cheat.draw()
                     self.handle_death()
                 if self.state == "score":
                     self.score_recorder.draw(
@@ -354,8 +354,9 @@ class GameEngine:
             if event.type == pygame.QUIT:
                 self.exit()
             if self.state == "game":
-                if self.cheat.hundle_event(event):
-                    continue
+                self.cheat.hundle_event(event)
+                # if self.cheat.hundle_event(event):
+                #     continue
                 self.handle_game_event(event)
             elif self.state == "menu":
                 res = self.menu.handle_event(event)
