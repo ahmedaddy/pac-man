@@ -1,5 +1,14 @@
-import json
-from typing import Any
+try:
+    import json
+    from typing import Any
+    import os
+    import pygame
+except ImportError as e:
+    print(f"Error: {e}. Please ensure all required modules are installed.")
+    exit(1)
+except Exception as e:
+    print(f"An unexpected error occurred: {e}")
+    exit(1)
 
 
 class Utils:
@@ -52,3 +61,45 @@ path: {path}")
                 return False
 
         return True
+
+
+class Font:
+    @staticmethod
+    def load_char_image(ch: str, base_dir: str) -> Any:
+        if "A" <= ch <= "Z":
+            path = os.path.join(base_dir, "uppercase", f"{ch}.png")
+        elif "a" <= ch <= "z":
+            path = os.path.join(base_dir, "lowercase", f"{ch}.png")
+        elif "0" <= ch <= "9":
+            path = os.path.join(base_dir, "numbers", f"{ch}.png")
+        else:
+            symbol_map = {
+                " ": "space.png",
+                ":": "colon.png",
+            }
+            if ch not in symbol_map:
+                return None
+            path = os.path.join(base_dir, "symbols", symbol_map[ch])
+
+        if not os.path.exists(path):
+            print(f"Error: file not found, path: {path}")
+            return None
+        # convert_alpha() preserves the PNG transparency
+        return pygame.image.load(path).convert_alpha()
+
+    def render_text(
+            self,
+            text: str,
+            base_dir: str,
+            scale: int = 4
+            ) -> list:
+        rendered_surfaces = []
+        for ch in text:
+            surf = self.load_char_image(ch, base_dir)
+            if surf is None:
+                rendered_surfaces.append(None)
+                continue
+            w, h = surf.get_size()
+            scaled = pygame.transform.scale(surf, (w * scale, h * scale))
+            rendered_surfaces.append(scaled)
+        return rendered_surfaces

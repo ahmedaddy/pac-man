@@ -1,4 +1,13 @@
-import pygame
+try:
+    import pygame
+    from .utils import Font
+    from pathlib import Path
+except ImportError as e:
+    print(f"Error: {e}. Please ensure all required modules are installed.")
+    exit(1)
+except Exception as e:
+    print(f"An unexpected error occurred: {e}")
+    exit(1)
 
 
 class Button:
@@ -28,7 +37,10 @@ class Button:
             :param text_color: The color of the text on the button.
         """
         self.rect = pygame.Rect(x, y, width, height)
-        self.font = pygame.font.SysFont(None, 36)
+        # self.font = pygame.font.SysFont(None, 36)
+        self.font = Font()
+        self.font_dir = Path(__file__).parent / "assets" / "ASCII"
+
         self.text = text
         self.base_color = base_color
         self.hover_color = hover_color
@@ -44,9 +56,20 @@ class Button:
         """
         pygame.draw.rect(
             screen, self.current_color, self.rect, border_radius=7)
-        text_surface = self.font.render(self.text, True, self.text_color)
-        text_rect = text_surface.get_rect(center=self.rect.center)
-        screen.blit(text_surface, text_rect)
+        surfaces = self.font.render_text(
+            self.text, str(self.font_dir), scale=2)
+        if not surfaces:
+            return
+        spacing = 4
+        text_width = sum(surface.get_width() for surface in surfaces)
+        text_width += spacing * (len(surfaces) - 1)
+        x = self.rect.centerx - (text_width // 2)
+        # print(self.rect.centerx)
+        # print("")
+        for surface in surfaces:
+            y = self.rect.centery - surface.get_height() // 2
+            screen.blit(surface, (x, y))
+            x += surface.get_width() + spacing
 
     def handle_button_events(self, event: pygame.event.Event) -> bool:
         """
