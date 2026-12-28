@@ -15,6 +15,10 @@
     {
       "player_name": "s",
       "score": 40
+    },
+    {
+      "player_name": "   ",
+      "score": 320
     }
   ]
 }
