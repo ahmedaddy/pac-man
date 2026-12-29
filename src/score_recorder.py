@@ -1,10 +1,18 @@
 from __future__ import annotations
-from .config import Config
+try:
+    from .config import Config
 
-import pygame
-from .components import Input, Button
-import json
-from pathlib import Path
+    import pygame
+    from .components import Input, Button
+    import json
+    from pathlib import Path
+    from .utils import Font
+except ImportError as e:
+    print(f"Error importing modules: {e}")
+    raise SystemExit(1)
+except Exception as e:
+    print(f"An unexpected error occurred during imports: {e}")
+    raise SystemExit(1)
 
 
 class ScoreRecorder:
@@ -21,11 +29,28 @@ class ScoreRecorder:
         self.input = Input(
             (self.config.WIDTH // 2) - 200 / 2,
             (self.config.HEIGHT // 2) - 50 / 2, 200, 50)
-        self.font = pygame.font.SysFont(None, 32)
+        self.font = Font()
+        self.font_dir = Path(__file__).parent / "assets" / "ASCII"
         self.submit_button = Button(
             (self.config.WIDTH // 2) - 100 / 2,
             (self.config.HEIGHT // 2) - 50 / 2 + 100, 100, 50,
             "Submit", "blue", "lightblue", "white")
+        self.score_button = Button(
+            (self.config.WIDTH // 2) - 200 / 2,
+            (self.config.HEIGHT // 2) - 50 / 2 - 100,
+            200, 50, "", "#001219", "#001219", "white", scale=4)
+        self.game_over_button = Button(
+            (self.config.WIDTH // 2) - 200 / 2,
+            (self.config.HEIGHT // 2) - 50 / 2 - 175,
+            200, 50, "Game Over", "#001219", "#001219", "white", scale=4)
+        self.win_button = Button(
+            (self.config.WIDTH // 2) - 200 / 2,
+            (self.config.HEIGHT // 2) - 50 / 2 - 175,
+            200, 50, "You Win!", "#001219", "#001219", "white", scale=4)
+        self.error_button = Button(
+            (self.config.WIDTH // 2) - 300 / 2,
+            (self.config.HEIGHT // 2) - 50 / 2 + 175,
+            300, 50, "", "#001219", "#001219", "white", scale=4)
         self.error_message = ""
 
     def draw(self, score: int, state: int) -> None:
@@ -37,46 +62,18 @@ class ScoreRecorder:
         """
         self.screen.fill("#001219")
 
-        text_backgound_rect = pygame.draw.rect(
-            self.screen,
-            "white",
-            (
-                (self.config.WIDTH // 2) - 200 / 2,
-                (self.config.HEIGHT // 2) - 50 / 2 - 100,
-                200,
-                50,
-            ),
-        )
-        text_surface = self.font.render(
-            f"Your Score is {score}", True, "black")
-        text_rect = text_surface.get_rect(center=text_backgound_rect.center)
-        self.screen.blit(text_surface, text_rect)
+        self.score_button.text = f"Your Score is {score}"
+        self.score_button.draw(self.screen)
+
         self.input.draw(self.screen)
         self.submit_button.draw(self.screen)
         if state == 2:
-            game_over_surface = self.font.render(
-                "Game Over", True, "red")
-            game_over_rect = game_over_surface.get_rect(
-                center=(
-                    self.config.WIDTH // 2,
-                    (self.config.HEIGHT // 2) - 50 / 2 - 150))
-            self.screen.blit(game_over_surface, game_over_rect)
+            self.game_over_button.draw(self.screen)
         elif state == 1:
-            win_surface = self.font.render(
-                "You Win!", True, "green")
-            win_rect = win_surface.get_rect(
-                center=(
-                    self.config.WIDTH // 2,
-                    (self.config.HEIGHT // 2) - 50 / 2 - 150))
-            self.screen.blit(win_surface, win_rect)
+            self.win_button.draw(self.screen)
         if self.error_message:
-            error_surface = self.font.render(
-                self.error_message, True, "red")
-            error_rect = error_surface.get_rect(
-                center=(
-                    self.config.WIDTH // 2,
-                    (self.config.HEIGHT // 2) - 50 / 2 + 200))
-            self.screen.blit(error_surface, error_rect)
+            self.error_button.text = self.error_message
+            self.error_button.draw(self.screen)
 
     def handle_event(
             self,

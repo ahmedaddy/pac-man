@@ -112,8 +112,9 @@ class Input:
             width: The width of the input field.
             height: The height of the input field.
         """
-        self.font = pygame.font.SysFont(None, 36)
-        self.rect = pygame.Rect(x, y, width, height)
+        self.button = Button(
+            x, y, width, height, "", "black", "black", "black", scale=2)
+        self.rect = self.button.rect
         self.is_open = False
         self.text = ""
 
@@ -123,10 +124,8 @@ class Input:
         params:
             screen: The pygame surface on which to draw the input field.
         """
-        pygame.draw.rect(screen, "white", self.rect, border_radius=4)
-        text_surface = self.font.render(self.text, True, "black")
-        text_rect = text_surface.get_rect(center=self.rect.center)
-        screen.blit(text_surface, text_rect)
+        self.button.text = self.text
+        self.button.draw(screen)
 
     def handle_event(self, event: pygame.event.Event) -> str | None:
         """

@@ -24,7 +24,6 @@ class CheatMode():
             "skip": False,
             "increase_speed": False
         }
-        self.font: pygame.font.Font = pygame.font.Font(None, 26)
 
     def hundle_event(self, event: pygame.event.Event) -> bool:
 
