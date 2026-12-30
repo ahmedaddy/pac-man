@@ -1,117 +1,168 @@
 *This project has been created as part of the 42 curriculum by aaddy, jgaadi*
+
 # Pac-Man
 
-## Decription
-A playable Pac-Man-style game written in Python with Pygame.
-Mazes are created with the supplied `mazegenerator` package and the game uses a modular, object-oriented design.
+## Description
 
-## Features
+Pac-Man is a playable recreation of the classic arcade game, written in Python
+with Pygame. The player guides Pac-Man through generated mazes, collects
+pacgums and super-pacgums, avoids ghosts, and tries to complete every level.
 
-- Main menu, instructions, persistent highscores, and end-of-game name entry.
-- Ten generated maze levels with four ghosts, scoring, lives, timer, and pause support.
-- Pac-gums, super pac-gums, edible ghosts, and reviewer-oriented cheats.
+The project was created for the 42 “Pacman — Ghosts! More ghosts!” subject.
+It focuses on object-oriented design, robust configuration handling, a graphical
+user interface, persistent highscores, and integration with an external
+A-Maze-ing maze generator package.
+
+The game includes a main menu, instructions screen, highscore screen, game HUD,
+pause menu, victory screen, and game-over screen. A run contains ten levels by
+default. The player keeps the score and remaining lives while progressing from
+one level to the next.
 
 ## Requirements
 
-Python 3.10+, Pygame 2.6+, and the included `mazegenerator` package.
+Python 3.10 or newer, Pygame 2.6 or newer, and a desktop environment capable
+of opening a Pygame window are required. `uv` is recommended for installation.
 
-## Installation
+## Instructions
 
-```sh
-python3 -m pip install -r requirements.txt
+Install the dependencies from the repository root:
+
+```bash
+make install
 ```
 
-## Run the game
+Start the game with the supplied configuration file:
 
-```sh
-python3 -m src.pac-man config.json
+```bash
 make run
 ```
 
-Run from the repository root; the included `config.json` is a working starting configuration.
+The equivalent direct command is:
+
+```bash
+python3 -m src.pac-man config.json
+```
+
+The command-line interface expects one JSON configuration-file argument. If the
+file is missing, unreadable, or invalid, the program prints an error and exits
+cleanly. Lines beginning with `#` are ignored, so comments can be added to a
+configuration file.
+
+Useful development commands are `make debug`, `make lint`, and `make clean`.
+
+`make lint` runs Flake8 and Mypy with the flags required by the subject. The
+game assets are stored in `src/assets`, and the highscore file is created in the
+working directory.
 
 ## Controls
 
-| Action | Control |
+| Action | Key |
 | --- | --- |
-| Move Pac-Man | Arrow keys or `W` `A` `S` `D` or `Arrow` keys |
-| Pause / resume | `Escape` |
-| Open or close cheats | `C` or the **CHEATS** button |
-| Menu navigation | Left mouse button |
-| Quit during a game | `Q` |
+| Move | Arrow keys or WASD |
+| Pause | Escape |
+| Return to menu while paused | Q |
+| Open or close cheat mode | C |
 
-When the game ends, enter a player name and click **Submit** to return to the main menu.
-
-## How to play
-
-Eat every regular and super pac-gum to clear a level; super pac-gums temporarily make ghosts edible.
-Normal ghost collisions cost a life, and the game ends at zero lives or when the timer expires; score and lives carry between levels.
+In cheat mode, press `F` for invincibility, `G` to freeze ghosts, `H` to skip a
+level, and `J` to increase Pac-Man’s speed. These options exist to make peer
+review and testing easier.
 
 ## Configuration
 
-Configuration is JSON; lines whose first non-space character is `#` are ignored.
-Unknown keys are ignored, while missing required keys produce a clear error and stop the launcher.
+The default file is `config.json`. Keys are case-insensitive because the loader
+normalizes their names before applying them to the `Config` object. Unknown keys
+are ignored. Integer settings are validated and must be non-negative.
 
-| Key | Type | Example | Purpose |
-| --- | --- | --- | --- |
-| `high_score_filename` | string | `"high_scores.json"` | JSON file used for saved scores |
-| `player_speed` | integer | `4` | Pac-Man movement speed |
-| `player_lives` | integer | `3` | Starting lives |
-| `level_timer` | integer | `40` | Seconds available for each level |
-| `numbers_of_gums` | integer | `20` | Regular pac-gums in level one |
-| `points_per_gum` | integer | `10` | Points per regular pac-gum |
-| `points_per_super_gum` | integer | `50` | Points per power pellet |
-| `points_per_ghost` | integer | `200` | Configured ghost-score value |
+| Key | Default | Meaning |
+| --- | ---: | --- |
+| `high_score_filename` | `high_scores.json` | Persistent score file |
+| `player_speed` / `player_lives` | `4` / `3` | Speed / starting lives |
+| `points_per_gum` | `10` | Regular pacgum points |
+| `points_per_super_gum` | `50` | Super-pacgum points |
+| `points_per_ghost` | `100` | Ghost points |
+| `level_timer` | `33` | Timer value in supplied file |
+| `numbers_of_gums` / `GUM_SIZE` | `20` / `5` | Gum count / size |
 
-The game increases `numbers_of_gums` by five after every completed level. Levels are in `src/config.py`; the first uses seed `42`, and generation uses `perfect=False`.
+The code also provides safe internal defaults, including a 1080x720 window,
+32-pixel maze cells, three lives, and a 90-second level timer. Configuration
+values are intended to be changed during evaluation without changing source
+code.
 
-Example configuration:
+## Highscore
+
+Scores are stored in the JSON file named by `high_score_filename`; the supplied
+configuration uses `high_scores.json`. The file has this structure:
 
 ```json
 {
-  "high_score_filename": "high_scores.json",
-  "player_speed": 4,
-  "player_lives": 3,
-  "level_timer": 40,
-  "numbers_of_gums": 20,
-  "points_per_gum": 10,
-  "points_per_super_gum": 50,
-  "points_per_ghost": 200
+  "scores": [
+    {"player_name": "PLAYER", "score": 1200}
+  ]
 }
 ```
 
-## Cheat mode
+At the end of a win or loss, the player can enter a name of up to ten
+characters. Names accept alphanumeric characters and spaces. A player name is
+kept once, and a new result replaces that player’s score only when it is higher.
+The menu displays the scores in descending order and shows at most ten entries.
 
-Open cheat mode with `C` or the **CHEATS** button:
+The score recorder handles a missing score file by creating a new score list and
+validates the loaded JSON structure. Keeping the data in a small local JSON file
+makes the feature transparent, portable, and easy to inspect or reset.
 
-- **Invincibility** prevents normal ghost collisions from costing a life.
-- **Freeze Ghosts** stops ghost movement.
-- **Skip This Level** immediately completes the active level.
-- **High Speed 300km/h** multiplies Pac-Man's configured speed by four.
+## Maze Generation
 
-## Highscores
+The project uses the assigned `mazegenerator` package without modifying its
+implementation. `src/pac-man.py` creates one `MazeGenerator` instance for each
+entry in `Config.LEVEL_SETTINGS` and reads the generator’s `maze` property.
 
-Scores are stored as JSON at `high_score_filename`, which defaults to `high_scores.json`.
-An absent or invalid score file is recreated on submission; the menu displays the ten highest scores first.
+The game passes `perfect=False` so that corridors can contain loops, uses
+`(1, 1)` as the entry cell, and uses a fixed seed for the first level. The
+remaining configured levels currently use their listed seeds and dimensions.
+Each integer in the returned grid stores wall bits: north `1`, east `2`, south
+`4`, and west `8`. `GameEngine` converts those values into `Cell` objects before
+placing Pac-Man, ghosts, and collectibles.
 
-## Project layout
+## Implementation
 
-```text
-src/pac-man.py       Application entry point and maze creation
-src/game.py          Game loop, levels, collisions, HUD, and pause state
-src/player.py        Grid-aware player movement and rendering
-src/ghost.py         Ghost AI, pathfinding, and edible state
-src/main_menu.py     Menu, instructions, and highscore display
-src/score_recorder.py  End-of-game score entry and persistence
-src/cheat_mode.py    Cheat-panel UI and feature flags
-src/assets/          Sprites and instruction artwork
-mazegenerator/       Supplied external maze-generator package
-config.json          Example runtime configuration
-```
+The application is organized around a Pygame event loop. The command-line
+loader reads and validates the JSON file, `Config` applies settings, and the
+main entry point creates the levels and starts `GameEngine`.
 
-## Development commands
+`GameEngine` owns the current game state, level transitions, timing, drawing,
+collision checks, score changes, and pause behavior. Pac-Man and ghosts share
+movement helpers for grid alignment and wall-aware navigation. Ghosts use BFS
+pathfinding when pursuing Pac-Man and choose safer routes when edible.
 
-```sh
-make lint
-make clean
-```
+The game stores UI controls in reusable `Button` and `Input` components. The
+custom `Font` renderer loads the supplied pixel-art character images, allowing
+the interface to use the project’s arcade-style visual language.
+
+## General Software Architecture
+
+`src/pac-man.py` connects the CLI, `Config`, the external `MazeGenerator`, and
+`GameEngine`. The engine coordinates `Pacman`/`Player`, `Ghosts`, `Cell`, and
+`Pacgum`, as well as `Mainmenu`, `CheatMode`, and `ScoreRecorder`. Reusable
+`Button`, `Input`, and `Font` components provide the UI, while `utils.py`
+contains JSON, collision, font, and configuration helpers.
+
+## Project Management
+
+The repository uses a review-oriented workflow: requirements are taken from the
+subject, features are implemented as separate modules, and the project is
+checked with linting and manual gameplay validation. Source, configuration,
+assets, dependency lockfile, and packaging specification are tracked in the
+repository. Project-management notes and evaluation material are maintained
+with the project artifacts.
+Here is the link of github that shows the process of the game dvelopment :
+https://github.com/ahmedaddy/pac-man
+
+## Resources
+
+- [Pygame documentation](https://www.pygame.org/docs/) — graphics, events, timing, and input.
+- [Python documentation](https://docs.python.org/3/) — language and standard-library reference.
+- [Python `json` documentation](https://docs.python.org/3/library/json.html) — configuration and highscore serialization.
+- [Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) — basis for ghost pathfinding.
+- [Pac-Man on Wikipedia](https://en.wikipedia.org/wiki/Pac-Man) — historical and gameplay reference.
+
+AI tools were used as learning and documentation assistants throughout this project.
