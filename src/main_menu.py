@@ -31,7 +31,7 @@ class Mainmenu:
         )
 
         self.instruction_img = pygame.image.load(
-            assets / "pac_strike_instructions.png"
+            assets / "instruction.png"
         ).convert()
         self.screen_size = self.screen.get_size()
         self.instruction_img = pygame.transform.smoothscale(

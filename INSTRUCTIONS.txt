@@ -1,0 +1,48 @@
+================================
+    PAC-STRIKE Tactical Edition
+================================
+
+HOW TO LAUNCH
+-------------
+Linux:
+./PacMan
+
+If permission is denied:
+chmod +x PacMan
+./PacMan
+
+CONTROLS
+--------
+W / Up Arrow     : Move up
+S / Down Arrow   : Move down
+A / Left Arrow   : Move left
+D / Right Arrow  : Move right
+ESC              : Pause the game
+
+OBJECTIVE
+---------
+Eat all pac-gums to complete the level.
+Avoid ghosts unless they are vulnerable.
+Complete each level before time runs out.
+
+POWER GUM
+---------
+Eating a power gum temporarily makes
+ghosts vulnerable.
+
+CHEAT MODE
+----------
+F : Invincibility against ghosts
+G : Freeze ghosts
+H : Skip to the next level
+J : Increase Pac-Man speed
+
+CONFIGURATION
+-------------
+Use the options menu to adjust
+the available game settings.
+
+REQUIREMENTS
+------------
+Linux
+No separate Python installation required.
