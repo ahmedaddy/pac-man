@@ -1,117 +1,79 @@
-*This project has been created as part of the 42 curriculum by aaddy, jgaadi*
+*This project has been created as part of the 42 curriculum by aaddy, jgaadi.*
+
 # Pac-Man
 
-## Decription
-A playable Pac-Man-style game written in Python with Pygame.
-Mazes are created with the supplied `mazegenerator` package and the game uses a modular, object-oriented design.
+## Description
 
-## Features
+Clear ten timed mazes in this Python and Pygame game. Eat every regular and super pac-gum before time runs out. Four ghosts patrol the corridors, but a super pac-gum lets you eat them for five seconds. Your score and remaining lives carry over to the next level.
 
-- Main menu, instructions, persistent highscores, and end-of-game name entry.
-- Ten generated maze levels with four ghosts, scoring, lives, timer, and pause support.
-- Pac-gums, super pac-gums, edible ghosts, and reviewer-oriented cheats.
+## Instructions
 
-## Requirements
-
-Python 3.10+, Pygame 2.6+, and the included `mazegenerator` package.
-
-## Installation
+Use Python 3.10 or newer and [uv](https://docs.astral.sh/uv/). From the repository root, install the dependencies and start the game.
 
 ```sh
-python3 -m pip install -r requirements.txt
+uv sync --no-install-project
+uv run python -m src.pac-man config.json
 ```
 
-## Run the game
-
-```sh
-python3 -m src.pac-man config.json
-make run
-```
-
-Run from the repository root; the included `config.json` is a working starting configuration.
-
-## Controls
+No compilation is needed. With the project environment activated, you can also use `make run`. To build the Linux executable with PyInstaller, run `make package`, then `make run-package`.
 
 | Action | Control |
 | --- | --- |
-| Move Pac-Man | Arrow keys or `W` `A` `S` `D` or `Arrow` keys |
-| Pause / resume | `Escape` |
-| Open or close cheats | `C` or the **CHEATS** button |
-| Menu navigation | Left mouse button |
-| Quit during a game | `Q` |
-
-When the game ends, enter a player name and click **Submit** to return to the main menu.
-
-## How to play
-
-Eat every regular and super pac-gum to clear a level; super pac-gums temporarily make ghosts edible.
-Normal ghost collisions cost a life, and the game ends at zero lives or when the timer expires; score and lives carry between levels.
+| Move | Arrow keys or WASD |
+| Pause or resume | Esc |
+| Select a menu option | Left click |
+| Quit during gameplay | Q |
+| Toggle invincibility or freeze ghosts | F or G, respectively |
+| Skip a level or toggle quadruple speed | H or J, respectively |
 
 ## Configuration
 
-Configuration is JSON; lines whose first non-space character is `#` are ignored.
-Unknown keys are ignored, while missing required keys produce a clear error and stop the launcher.
+Pass one JSON file when launching from source. Start with [config.json](config.json). Lines beginning with `#` after optional whitespace are ignored. Use non-negative integers for numeric settings.
 
-| Key | Type | Example | Purpose |
+The first eight keys are required. Missing required keys stop startup even though [Config](src/config.py) defines defaults. Unknown keys are ignored.
+
+| Key | Code default | Supplied file | Purpose |
 | --- | --- | --- | --- |
-| `high_score_filename` | string | `"high_scores.json"` | JSON file used for saved scores |
-| `player_speed` | integer | `4` | Pac-Man movement speed |
-| `player_lives` | integer | `3` | Starting lives |
-| `level_timer` | integer | `40` | Seconds available for each level |
-| `numbers_of_gums` | integer | `20` | Regular pac-gums in level one |
-| `points_per_gum` | integer | `10` | Points per regular pac-gum |
-| `points_per_super_gum` | integer | `50` | Points per power pellet |
-| `points_per_ghost` | integer | `200` | Configured ghost-score value |
+| `high_score_filename` | `high_scores.json` | `high_scores.json` | Local score file |
+| `player_speed` | 4 | 4 | Pixels per movement update |
+| `player_lives` | 3 | 3 | Starting lives |
+| `level_timer` | 90 | 33 | Seconds per level |
+| `numbers_of_gums` | 0 | 20 | Initial regular pac-gum count |
+| `points_per_gum` | 10 | 10 | Regular pac-gum points |
+| `points_per_super_gum` | 50 | 50 | Super pac-gum points |
+| `points_per_ghost` | 200 | 100 | Edible ghost points |
+| `GUM_SIZE` | 5 | 5 | Regular pac-gum radius in pixels |
 
-The game increases `numbers_of_gums` by five after every completed level. Levels are in `src/config.py`; the first uses seed `42`, and generation uses `perfect=False`.
+Each level advance adds five regular pac-gums. The game currently resets lives to three when starting a new game, even if `player_lives` differs.
 
-Example configuration:
+## Highscore
 
-```json
-{
-  "high_score_filename": "high_scores.json",
-  "player_speed": 4,
-  "player_lives": 3,
-  "level_timer": 40,
-  "numbers_of_gums": 20,
-  "points_per_gum": 10,
-  "points_per_super_gum": 50,
-  "points_per_ghost": 200
-}
-```
+After a win or loss, enter a name of up to ten letters, digits or spaces and click **Submit**. The game keeps the best score for each name and displays the top ten in descending order. We chose local JSON because it persists between sessions, works offline and is easy to inspect without a database.
 
-## Cheat mode
+## Maze Generation
 
-Open cheat mode with `C` or the **CHEATS** button:
+[create_levels](src/pac-man.py) calls the assigned [A-Maze-ing package](mazegenerator/) once per entry in `Config.LEVEL_SETTINGS`. It passes the size, seed and `perfect=False` to allow alternative routes. The engine decodes each integer in the generated grid into four wall flags. The current settings use seed 42 for level one and seed 1 for the remaining levels, so layouts are reproducible.
 
-- **Invincibility** prevents normal ghost collisions from costing a life.
-- **Freeze Ghosts** stops ghost movement.
-- **Skip This Level** immediately completes the active level.
-- **High Speed 300km/h** multiplies Pac-Man's configured speed by four.
+## Implementation
 
-## Highscores
+The game loop handles input, movement, collisions, timers and drawing. Characters turn at cell boundaries. One ghost uses breadth-first search (BFS) to chase the player along a shortest path, another targets a neighboring cell, and two move randomly. Edible ghosts use BFS distances to avoid nearby danger on their way home.
 
-Scores are stored as JSON at `high_score_filename`, which defaults to `high_scores.json`.
-An absent or invalid score file is recreated on submission; the menu displays the ten highest scores first.
+## General Software Architecture
 
-## Project layout
+- [Main](src/pac-man.py) uses [CLI](src/cli.py) and [Config](src/config.py) to load settings, generate levels and start [GameEngine](src/game.py).
+- `GameEngine` manages the maze, pellets, characters and transitions between the menu, gameplay and score entry.
+- [Pacman](src/pacman.py) and [Ghosts](src/ghost.py) inherit movement and wall checks from [Player](src/player.py).
+- [Mainmenu](src/main_menu.py), [ScoreRecorder](src/score_recorder.py) and [CheatMode](src/cheat_mode.py) handle navigation, score saving and evaluation shortcuts.
 
-```text
-src/pac-man.py       Application entry point and maze creation
-src/game.py          Game loop, levels, collisions, HUD, and pause state
-src/player.py        Grid-aware player movement and rendering
-src/ghost.py         Ghost AI, pathfinding, and edible state
-src/main_menu.py     Menu, instructions, and highscore display
-src/score_recorder.py  End-of-game score entry and persistence
-src/cheat_mode.py    Cheat-panel UI and feature flags
-src/assets/          Sprites and instruction artwork
-mazegenerator/       Supplied external maze-generator package
-config.json          Example runtime configuration
-```
+## Project Management
 
-## Development commands
+We divided work by feature and used Git commits and merges to track progress and integrate changes. so we both work on the front game and the background.
+one go hundle the main menu and pacman logic , other hundle the ghost logic and graphic theme of game in general. than we add feature toghether.
 
-```sh
-make lint
-make clean
-```
+## Resources
+
+- [Pygame documentation](https://www.pygame.org/docs/) covers events, surfaces, sprites and timing.
+- [Python deque documentation](https://docs.python.org/3/library/collections.html#collections.deque) explains the queue used by BFS.
+- [Introduction to pathfinding](https://www.redblobgames.com/pathfinding/a-star/introduction.html) illustrates grid searches and path reconstruction.
+
+We used AI to discuss ghost movement and escape strategies, review BFS and neighbor detection, add docstrings and type hints, resolve mypy errors and prepare the project documentation.
