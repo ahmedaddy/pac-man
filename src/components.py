@@ -1,6 +1,6 @@
 try:
     import pygame
-    from .utils import Font
+    from .utils import Font, Utils
     from pathlib import Path
 except ImportError as e:
     print(f"Error: {e}. Please ensure all required modules are installed.")
@@ -81,14 +81,14 @@ class Button:
             bool: True if the button was clicked, False otherwise.
         """
         if event.type == pygame.MOUSEMOTION:
-            if self.rect.collidepoint(event.pos):
+            if Utils.collidepoint(self.rect, event.pos):
                 self.current_color = self.hover_color
                 self.is_hovered = True
             else:
                 self.current_color = self.base_color
                 self.is_hovered = False
         if event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1 and self.rect.collidepoint(event.pos):
+            if event.button == 1 and Utils.collidepoint(self.rect, event.pos):
                 return True
         return False
 
@@ -137,7 +137,7 @@ class Input:
             or None if no text was entered.
         """
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            self.is_open = self.rect.collidepoint(event.pos)
+            self.is_open = Utils.collidepoint(self.rect, event.pos)
 
         elif self.is_open and event.type == pygame.KEYDOWN:
             if event.key == pygame.K_BACKSPACE:

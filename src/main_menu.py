@@ -1,11 +1,18 @@
 from __future__ import annotations
 
-from pathlib import Path
-from .components import Button
-from .config import Config
+try:
+    from pathlib import Path
+    from .components import Button
+    from .config import Config
 
-import pygame
-from .utils import Utils
+    import pygame
+    from .utils import Utils
+except ImportError as e:
+    print(f"Error: {e}. Please ensure all required modules are installed.")
+    raise SystemExit(1)
+except Exception as e:
+    print(f"An unexpected error occurred: {e}")
+    raise SystemExit(1)
 
 
 class Mainmenu:
@@ -122,10 +129,10 @@ class Mainmenu:
         if event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
 
-                if self.start_game_rect.collidepoint(event.pos):
+                if Utils.collidepoint(self.start_game_rect, event.pos):
                     return "game"
 
-                if self.highscores_rect.collidepoint(event.pos):
+                if Utils.collidepoint(self.highscores_rect, event.pos):
                     filename = self.config.HIGH_SCORE_FILENAME
                     self.scores = {"scores": []}
                     if Path(filename).exists():
@@ -135,10 +142,10 @@ class Mainmenu:
 
                     return None
 
-                elif self.instructions_rect.collidepoint(event.pos):
+                elif Utils.collidepoint(self.instructions_rect, event.pos):
                     self.page = "instruction"
 
-                if self.quit_game_rect.collidepoint(event.pos):
+                if Utils.collidepoint(self.quit_game_rect, event.pos):
                     return "quit"
 
         return None
@@ -205,7 +212,7 @@ class Mainmenu:
         """
         mouse_pos = pygame.mouse.get_pos()
 
-        if rect.collidepoint(mouse_pos):
+        if Utils.collidepoint(rect, mouse_pos):
 
             hover = pygame.Surface(
                 (rect.width, rect.height),

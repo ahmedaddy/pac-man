@@ -82,6 +82,23 @@ path: {path}")
 
         return True
 
+    @staticmethod
+    def collidepoint(
+        rect: tuple[int, int, int, int],
+        point: tuple[int, int]
+    ) -> bool:
+        """Return True if point is inside the rectangle.
+
+        rect = (x, y, width, height)
+        """
+        x, y, width, height = rect
+        point_x, point_y = point
+
+        return (
+            x <= point_x < x + width
+            and y <= point_y < y + height
+        )
+
 
 class Font:
     @staticmethod
